@@ -9,8 +9,8 @@
 <!-- CricHeroes page · archetype: listing · light only · scaffolded 11 Dec 2026 by the ch-master skill
      Tokens: ds/tokens.css · Components: ds/base.css
      The list is read from GitHub when the page opens (public repositories of CH-Chirag that have a live page),
-     so a new review link shows up here by itself. Thumbnails: thumbs/<repository name>.jpg (960 px wide
-     screenshot of the live page; a link without one shows its name instead). FALLBACK below is used when GitHub can't be reached. -->
+     so a new review link shows up here by itself. Thumbnails: thumbs/<repository name>.jpg (960 × 540,
+     from a 1920 × 1080 screenshot of the live page; a link without one shows its name instead). FALLBACK below is used when GitHub can't be reached. -->
 <link rel="stylesheet" href="ds/tokens.css">
 <link rel="stylesheet" href="ds/base.css">
 <style>
@@ -26,7 +26,7 @@
   }
   .review:hover, .review:focus-within { box-shadow: var(--elevation-3); transform: translateY(-2px); }
   .review__thumb {
-    position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; overflow: hidden;
+    position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden;
     background: var(--bg-secondary); border-bottom: 1px solid var(--fill-grey-low);
     color: var(--label-grey-medium); text-align: center;
   }

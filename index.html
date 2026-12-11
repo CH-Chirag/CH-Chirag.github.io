@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CricHeroes design reviews</title>
+<meta name="description" content="Every CricHeroes design review link in one place, latest first.">
+<!-- CricHeroes page · archetype: listing · light only · scaffolded 11 Dec 2026 by the ch-master skill
+     Tokens: ds/tokens.css · Components: ds/base.css
+     The list is read from GitHub when the page opens (public repositories of CH-Chirag that have a live page),
+     so a new review link shows up here by itself. Thumbnails: thumbs/<repository name>.jpg (960 px wide
+     screenshot of the live page; a link without one shows its name instead). FALLBACK below is used when GitHub can't be reached. -->
+<link rel="stylesheet" href="ds/tokens.css">
+<link rel="stylesheet" href="ds/base.css">
+<style>
+  /* Page-specific styles: tokens only. */
+  body { background: var(--bg-secondary); }
+  .intro { display: grid; gap: var(--sp-12); max-width: var(--container-reading); }
+  .intro p { color: var(--label-grey-medium); text-wrap: pretty; }
+  .intro h1 { text-wrap: balance; }
+  /* Thumbnail grid, like a file browser: picture on top, name and date below. */
+  .reviews { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--sp-24); margin: 0; padding: 0; list-style: none; }
+  .review {
+    position: relative; display: flex; flex-direction: column; overflow: hidden;
+    border-radius: var(--radius-md); background: var(--bg-primary); box-shadow: var(--elevation-2);
+    transition: box-shadow .2s ease, transform .2s ease;
+  }
+  .review:hover, .review:focus-within { box-shadow: var(--elevation-3); transform: translateY(-2px); }
+  .review__thumb {
+    position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; overflow: hidden;
+    background: var(--bg-secondary); border-bottom: 1px solid var(--fill-grey-low);
+    color: var(--label-grey-medium); text-align: center;
+  }
+  .review__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .review__thumb span { display: none; padding: var(--sp-16); }
+  .review__thumb.is-empty img { display: none; }
+  .review__thumb.is-empty span { display: block; }   /* no picture yet: show the name */
+  .review__latest { position: absolute; top: var(--sp-12); left: var(--sp-12); background: var(--brand-secondary-10); color: var(--brand-secondary-60); box-shadow: var(--elevation-2); }   /* solid chip: it sits on a picture */
+  .review__body { display: grid; gap: var(--sp-4); padding: var(--sp-16); }
+  .review__title { margin: 0; text-wrap: balance; }
+  .review__title a { color: var(--label-grey-high); text-decoration: none; }
+  .review__title a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-md); }   /* whole card opens the review */
+  .review__title a:focus-visible { outline: none; }
+  .review__title a:focus-visible::after { box-shadow: var(--focus-ring); }
+  .review__meta { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-16); margin: 0; white-space: nowrap; color: var(--label-grey-medium); }
+  .review__repo {
+    position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 44px;
+    color: var(--label-secondary-high); font-weight: 500; text-decoration: none;
+  }
+  .review__repo:hover { color: var(--brand-secondary-60); }
+  .note { color: var(--label-grey-medium); }
+  .note[hidden] { display: none; }
+  @media (max-width: 599px) { .reviews { gap: var(--sp-16); } }
+  @media (prefers-reduced-motion: reduce) { .review { transition: none; } .review:hover, .review:focus-within { transform: none; } }
+</style>
+</head>
+<body>
+<a class="ch-skip" href="#main">Skip to content</a>
+
+<header class="ch-nav">
+  <div class="ch-container ch-nav__inner">
+    <a class="ch-nav__logo" href="https://cricheroes.com/" aria-label="CricHeroes home">
+      <picture>
+        <source media="(max-width: 479px)" srcset="ds/logos/horizontal-logo.png">
+        <img src="ds/logos/horizontal-logo-full.svg" alt="">
+      </picture>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="ch-section" aria-labelledby="page-title">
+    <div class="ch-container ch-stack">
+      <div class="intro">
+        <p class="ch-eyebrow">Design team</p>
+        <h1 class="ch-headline-lg" id="page-title">Design review links</h1>
+        <p class="ch-body-md">Every design shared for review, in one place. The latest update is&nbsp;first.</p>
+      </div>
+      <ul class="reviews" id="reviews" aria-live="polite"></ul>
+      <p class="ch-body-sm note" id="note" hidden>This list could not be refreshed just now, so it may miss the newest&nbsp;link.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var USER = 'CH-Chirag';
+  var SITE = 'https://ch-chirag.github.io/';
+  /* Friendly names. A repository that is not listed here still shows, under its own name. */
+  var NAMES = {
+    'cricheroes-awards-2026-review': 'Awards 2026 screens',
+    'cricheroes-tools-review': 'Tool pages',
+    'pro-payment-review': 'PRO web payment, option 1',
+    'pro-page-review': 'PRO page redesign'
+  };
+  /* Used when GitHub can't be reached. Last refreshed 11 Dec 2026. */
+  var FALLBACK = [
+    { name: 'cricheroes-awards-2026-review', description: 'Awards 2026 screens, design review copy', pushed_at: '2026-12-11T06:57:58Z', has_pages: true },
+    { name: 'cricheroes-tools-review', description: 'CricHeroes tool pages, shared for design review', pushed_at: '2026-12-10T09:52:51Z', has_pages: true },
+    { name: 'pro-payment-review', description: 'CricHeroes PRO web payment, option 1: design review prototype', pushed_at: '2026-12-09T09:58:46Z', has_pages: true },
+    { name: 'pro-page-review', description: 'CricHeroes PRO page redesign: design review copy', pushed_at: '2026-12-08T12:17:07Z', has_pages: true }
+  ];
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var list = document.getElementById('reviews');
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function day(iso) { var d = new Date(iso); return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
+  function title(name) {
+    if (NAMES[name]) return NAMES[name];
+    var t = name.replace(/^cricheroes-/, '').replace(/-review$/, '').replace(/[-_]+/g, ' ');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  function draw(repos) {
+    var rows = repos
+      .filter(function (r) { return r.has_pages && !r.archived && r.name.toLowerCase() !== (USER + '.github.io').toLowerCase(); })
+      .sort(function (a, b) { return new Date(b.pushed_at) - new Date(a.pushed_at); });   /* latest first */
+    list.innerHTML = rows.map(function (r, i) {
+      var live = SITE + encodeURIComponent(r.name) + '/';
+      var name = esc(title(r.name));
+      return '<li class="review">'
+        + '<div class="review__thumb" aria-hidden="true">'
+        + '<img src="thumbs/' + encodeURIComponent(r.name) + '.jpg" alt="" loading="lazy" onerror="this.parentNode.className+=\' is-empty\'">'
+        + '<span class="ch-title-md">' + name + '</span></div>'
+        + (i === 0 ? '<span class="ch-chip ch-chip--action ch-chip--status review__latest">Latest</span>' : '')
+        + '<div class="review__body">'
+        + '<h2 class="ch-title-md review__title"><a href="' + live + '">' + name + '</a></h2>'
+        + '<p class="ch-body-sm review__meta"><span>Updated ' + day(r.pushed_at) + '</span>'
+        + '<a class="review__repo" href="https://github.com/' + USER + '/' + encodeURIComponent(r.name) + '" aria-label="GitHub repository for ' + name + '">GitHub</a></p>'
+        + '</div></li>';
+    }).join('');
+  }
+
+  draw(FALLBACK);
+  fetch('https://api.github.com/users/' + USER + '/repos?per_page=100&sort=pushed', { headers: { Accept: 'application/vnd.github+json' } })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(draw)
+    .catch(function () { document.getElementById('note').hidden = false; });
+})();
+</script>
+
+</body>
+</html>

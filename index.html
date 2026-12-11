@@ -16,11 +16,9 @@
 <style>
   /* Page-specific styles: tokens only. */
   body { background: var(--bg-secondary); }
-  .intro { display: grid; gap: var(--sp-12); max-width: var(--container-reading); }
-  .intro p { color: var(--label-grey-medium); text-wrap: pretty; }
-  .intro h1 { text-wrap: balance; }
-  /* Thumbnail grid, like a file browser: picture on top, name and date below. */
-  .reviews { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--sp-24); margin: 0; padding: 0; list-style: none; }
+  .page-title { margin: 0; color: var(--label-grey-medium); }
+  /* Thumbnail grid, like a file browser: picture on top, name and date below. Five in a row on desktop. */
+  .reviews { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-24); margin: 0; padding: 0; list-style: none; }
   .review {
     position: relative; display: flex; flex-direction: column; overflow: hidden;
     border-radius: var(--radius-md); background: var(--bg-primary); box-shadow: var(--elevation-2);
@@ -36,14 +34,13 @@
   .review__thumb span { display: none; padding: var(--sp-16); }
   .review__thumb.is-empty img { display: none; }
   .review__thumb.is-empty span { display: block; }   /* no picture yet: show the name */
-  .review__latest { position: absolute; top: var(--sp-12); left: var(--sp-12); background: var(--brand-secondary-10); color: var(--brand-secondary-60); box-shadow: var(--elevation-2); }   /* solid chip: it sits on a picture */
   .review__body { display: grid; gap: var(--sp-4); padding: var(--sp-16); }
   .review__title { margin: 0; text-wrap: balance; }
   .review__title a { color: var(--label-grey-high); text-decoration: none; }
   .review__title a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-md); }   /* whole card opens the review */
   .review__title a:focus-visible { outline: none; }
   .review__title a:focus-visible::after { box-shadow: var(--focus-ring); }
-  .review__meta { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-16); margin: 0; white-space: nowrap; color: var(--label-grey-medium); }
+  .review__meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--sp-16); margin: 0; color: var(--label-grey-medium); }
   .review__repo {
     position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 44px;
     color: var(--label-secondary-high); font-weight: 500; text-decoration: none;
@@ -51,7 +48,9 @@
   .review__repo:hover { color: var(--brand-secondary-60); }
   .note { color: var(--label-grey-medium); }
   .note[hidden] { display: none; }
-  @media (max-width: 599px) { .reviews { gap: var(--sp-16); } }
+  @media (max-width: 1199px) { .reviews { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 839px) { .reviews { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 599px) { .reviews { grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); } }
   @media (prefers-reduced-motion: reduce) { .review { transition: none; } .review:hover, .review:focus-within { transform: none; } }
 </style>
 </head>
@@ -59,7 +58,7 @@
 <a class="ch-skip" href="#main">Skip to content</a>
 
 <header class="ch-nav">
-  <div class="ch-container ch-nav__inner">
+  <div class="ch-container ch-container--full ch-nav__inner">
     <a class="ch-nav__logo" href="https://cricheroes.com/" aria-label="CricHeroes home">
       <picture>
         <source media="(max-width: 479px)" srcset="ds/logos/horizontal-logo.png">
@@ -71,12 +70,8 @@
 
 <main id="main">
   <section class="ch-section" aria-labelledby="page-title">
-    <div class="ch-container ch-stack">
-      <div class="intro">
-        <p class="ch-eyebrow">Design team</p>
-        <h1 class="ch-headline-lg" id="page-title">Design review links</h1>
-        <p class="ch-body-md">Every design shared for review, in one place. The latest update is&nbsp;first.</p>
-      </div>
+    <div class="ch-container ch-container--full ch-stack">
+      <h1 class="ch-body-sm page-title" id="page-title">Design review links</h1>
       <ul class="reviews" id="reviews" aria-live="polite"></ul>
       <p class="ch-body-sm note" id="note" hidden>This list could not be refreshed just now, so it may miss the newest&nbsp;link.</p>
     </div>
@@ -115,14 +110,13 @@
     var rows = repos
       .filter(function (r) { return r.has_pages && !r.archived && r.name.toLowerCase() !== (USER + '.github.io').toLowerCase(); })
       .sort(function (a, b) { return new Date(b.pushed_at) - new Date(a.pushed_at); });   /* latest first */
-    list.innerHTML = rows.map(function (r, i) {
+    list.innerHTML = rows.map(function (r) {
       var live = SITE + encodeURIComponent(r.name) + '/';
       var name = esc(title(r.name));
       return '<li class="review">'
         + '<div class="review__thumb" aria-hidden="true">'
         + '<img src="thumbs/' + encodeURIComponent(r.name) + '.jpg" alt="" loading="lazy" onerror="this.parentNode.className+=\' is-empty\'">'
         + '<span class="ch-title-md">' + name + '</span></div>'
-        + (i === 0 ? '<span class="ch-chip ch-chip--action ch-chip--status review__latest">Latest</span>' : '')
         + '<div class="review__body">'
         + '<h2 class="ch-title-md review__title"><a href="' + live + '">' + name + '</a></h2>'
         + '<p class="ch-body-sm review__meta"><span>Updated ' + day(r.pushed_at) + '</span>'

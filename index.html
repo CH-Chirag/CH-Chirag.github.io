@@ -90,13 +90,18 @@
     'pro-payment-review': 'PRO web payment, mobile UI (option 1)',
     'pro-page-review': 'PRO page redesign'
   };
-  /* Used when GitHub can't be reached. Last refreshed 14 Dec 2026. */
+  /* Used when GitHub can't be reached. Last refreshed 15 Dec 2026. */
   var FALLBACK = [
+    { name: 'cricheroes-tools-review', description: 'CricHeroes tool pages, shared for design review', pushed_at: '2026-12-15T12:00:00Z', has_pages: true },
     { name: 'cricheroes-awards-2026-review', description: 'Awards 2026 screens, design review copy', pushed_at: '2026-12-14T09:30:00Z', has_pages: true },
     { name: 'cricheroes-blog-review', description: 'Design review: CricHeroes blog list and detail page', pushed_at: '2026-12-11T09:50:00Z', has_pages: true },
-    { name: 'cricheroes-tools-review', description: 'CricHeroes tool pages, shared for design review', pushed_at: '2026-12-11T08:16:35Z', has_pages: true },
     { name: 'pro-payment-review', description: 'CricHeroes PRO web payment, option 1: design review prototype', pushed_at: '2026-12-09T09:58:46Z', has_pages: true },
     { name: 'pro-page-review', description: 'CricHeroes PRO page redesign: design review copy', pushed_at: '2026-12-08T12:17:07Z', has_pages: true }
+  ];
+  /* Pages inside a review repository that get their own card. Thumbnail: thumbs/<key>.jpg.
+     The date is the repository's last push (the page is published with it). */
+  var EXTRA = [
+    { key: 'tools-snippets', repo: 'cricheroes-tools-review', path: 'snippets.html', title: 'Blog blocks and snippets', pushed_at: '2026-12-15T12:00:00Z' }
   ];
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var list = document.getElementById('reviews');
@@ -111,18 +116,24 @@
   function draw(repos) {
     var rows = repos
       .filter(function (r) { return r.has_pages && !r.archived && r.name.toLowerCase() !== (USER + '.github.io').toLowerCase(); })
-      .sort(function (a, b) { return new Date(b.pushed_at) - new Date(a.pushed_at); });   /* latest first */
+      .map(function (r) { return { thumb: r.name, repo: r.name, title: title(r.name), live: SITE + encodeURIComponent(r.name) + '/', pushed_at: r.pushed_at }; });
+    EXTRA.forEach(function (x) {
+      var parent = repos.filter(function (r) { return r.name === x.repo; })[0];
+      if (!parent) return;
+      rows.push({ thumb: x.key, repo: x.repo, title: x.title, live: SITE + encodeURIComponent(x.repo) + '/' + x.path, pushed_at: parent.pushed_at || x.pushed_at });
+    });
+    rows.sort(function (a, b) { return new Date(b.pushed_at) - new Date(a.pushed_at); });   /* latest first */
     list.innerHTML = rows.map(function (r) {
-      var live = SITE + encodeURIComponent(r.name) + '/';
-      var name = esc(title(r.name));
+      var live = r.live;
+      var name = esc(r.title);
       return '<li class="review">'
         + '<div class="review__thumb" aria-hidden="true">'
-        + '<img src="thumbs/' + encodeURIComponent(r.name) + '.jpg" alt="" loading="lazy" onerror="this.parentNode.className+=\' is-empty\'">'
+        + '<img src="thumbs/' + encodeURIComponent(r.thumb) + '.jpg" alt="" loading="lazy" onerror="this.parentNode.className+=\' is-empty\'">'
         + '<span class="ch-title-md">' + name + '</span></div>'
         + '<div class="review__body">'
         + '<h2 class="ch-title-md review__title"><a href="' + live + '">' + name + '</a></h2>'
         + '<p class="ch-body-sm review__meta"><span>Updated ' + day(r.pushed_at) + '</span>'
-        + '<a class="review__repo" href="https://github.com/' + USER + '/' + encodeURIComponent(r.name) + '" aria-label="GitHub repository for ' + name + '">GitHub</a></p>'
+        + '<a class="review__repo" href="https://github.com/' + USER + '/' + encodeURIComponent(r.repo) + '" aria-label="GitHub repository for ' + name + '">GitHub</a></p>'
         + '</div></li>';
     }).join('');
   }
